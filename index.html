@@ -1,452 +1,1570 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Ashish Dev Choudhary // Cybersecurity & Offensive Research</title>
-<meta name="description" content="Ashish Dev Choudhary - cybersecurity engineer. Threat intelligence, offensive security, SOC operations, and security automation." />
-<meta name="theme-color" content="#04060a" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ashish Dev Choudhary | Cybersecurity Engineer</title>
+<meta name="description" content="Ashish Dev Choudhary - cybersecurity engineer. Threat intelligence, offensive security, SOC operations, and security automation.">
+<meta name="theme-color" content="#050709">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050709;
+  --bg2: #090d12;
+  --panel: #0b1017;
+  --line: #16202c;
+  --green: #00ff9c;
+  --green-dim: rgba(0, 255, 156, 0.08);
+  --cyan: #21d4fd;
+  --red: #ff4757;
+  --amber: #ffb142;
+  --txt: #d7e1ec;
+  --mut: #7d8da1;
+  --faint: #44556b;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Space Grotesk', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--sans);
+  line-height: 1.65;
+  overflow-x: hidden;
+  cursor: none;
+}
+a, button { cursor: none; }
+@media (hover: none), (max-width: 900px) {
+  body, a, button { cursor: auto; }
+  .cursor-dot, .cursor-ring { display: none !important; }
+}
+::selection { background: var(--green); color: #001a10; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--green); }
+
+/* ============ CUSTOM CURSOR ============ */
+.cursor-dot {
+  position: fixed; top: 0; left: 0;
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  position: fixed; top: 0; left: 0;
+  width: 34px; height: 34px;
+  border: 1px solid rgba(0, 255, 156, 0.45);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.25s, height 0.25s, border-color 0.25s, background 0.25s;
+}
+.cursor-ring.hovering {
+  width: 56px; height: 56px;
+  background: rgba(0, 255, 156, 0.06);
+  border-color: var(--green);
+}
+
+/* ============ NOISE + SCANLINES ============ */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+  z-index: 9000;
+}
+
+/* ============ BOOT SCREEN ============ */
+#boot {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+#boot.done { opacity: 0; visibility: hidden; }
+.boot-inner { font-family: var(--mono); font-size: 0.85rem; width: min(560px, 88vw); }
+.boot-log { min-height: 180px; color: var(--mut); }
+.boot-log .ok { color: var(--green); }
+.boot-log .warn { color: var(--amber); }
+.boot-log div { margin-bottom: 4px; }
+.boot-bar {
+  margin-top: 18px;
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.boot-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+  transition: width 0.18s;
+}
+.boot-pct { margin-top: 8px; color: var(--faint); font-size: 0.72rem; text-align: right; }
+
+/* ============ SCROLL PROGRESS ============ */
+#scrollbar {
+  position: fixed; top: 0; left: 0;
+  height: 2px; width: 0%;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  z-index: 15000;
+  box-shadow: 0 0 10px rgba(0, 255, 156, 0.6);
+}
+
+/* ============ NAV ============ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 12000;
+  backdrop-filter: blur(16px);
+  background: rgba(5, 7, 9, 0.75);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 0 28px;
+  height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--mono);
+  font-weight: 800; font-size: 1.05rem;
+  color: var(--txt); text-decoration: none;
+  letter-spacing: -0.5px;
+}
+.logo b { color: var(--green); }
+.logo .blink { animation: blink 1.1s step-end infinite; color: var(--green); }
+@keyframes blink { 50% { opacity: 0; } }
+.nav-links { display: flex; gap: 2px; align-items: center; }
+.nav-links a {
+  font-family: var(--mono);
+  color: var(--mut);
+  text-decoration: none;
+  font-size: 0.76rem;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+}
+.nav-links a:hover { color: var(--green); background: var(--green-dim); }
+.nav-links a .idx { color: var(--green); margin-right: 4px; font-size: 0.66rem; }
+.nav-cta {
+  margin-left: 12px;
+  border: 1px solid var(--green) !important;
+  color: var(--green) !important;
+}
+.hamburger { display: none; background: none; border: none; flex-direction: column; gap: 5px; padding: 6px; z-index: 13000; }
+.hamburger span { width: 24px; height: 2px; background: var(--green); transition: 0.3s; }
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ============ RESUME FAB ============ */
+.resume-fab {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  z-index: 11000;
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--mono);
+  font-size: 0.78rem; font-weight: 700;
+  color: #001a10;
+  background: var(--green);
+  text-decoration: none;
+  padding: 13px 22px;
+  border-radius: 100px;
+  box-shadow: 0 10px 34px rgba(0, 255, 156, 0.35);
+  transition: transform 0.2s, box-shadow 0.25s;
+}
+.resume-fab:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 44px rgba(0, 255, 156, 0.45); }
+
+/* ============ LAYOUT ============ */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 2; }
+section { position: relative; padding: 110px 0; }
+.sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 56px; }
+.sec-num {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--green);
+}
+.sec-title {
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.sec-line { flex: 1; height: 1px; background: var(--line); }
+.sec-ghost {
+  position: absolute;
+  top: 40px; right: 0;
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: clamp(5rem, 14vw, 11rem);
+  color: rgba(125, 141, 161, 0.04);
+  letter-spacing: -0.05em;
+  user-select: none;
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* ============ HERO ============ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 130px 0 60px;
+  overflow: hidden;
+}
+#matrix {
+  position: absolute; inset: 0;
+  z-index: 0;
+  opacity: 0.16;
+}
+#hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 30% 40%, transparent, var(--bg) 78%);
+  z-index: 1;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 60px;
+  align-items: center;
+  width: 100%;
+}
+.tagline {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--green);
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 26px;
+}
+.tagline::before { content: ''; width: 36px; height: 1px; background: var(--green); flex-shrink: 0; }
+.live-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse 1.6s infinite;
+  flex-shrink: 0;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 255, 156, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(0, 255, 156, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 255, 156, 0); }
+}
+.hero-name {
+  font-size: clamp(3rem, 7.5vw, 5.6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  margin-bottom: 8px;
+}
+.hero-name .row { display: block; }
+.glitch { position: relative; display: inline-block; }
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+  opacity: 0;
+}
+.glitch:hover::before {
+  opacity: 0.8; color: var(--cyan);
+  animation: glitchL 0.34s steps(2) infinite;
+}
+.glitch:hover::after {
+  opacity: 0.8; color: var(--red);
+  animation: glitchR 0.34s steps(2) infinite reverse;
+}
+@keyframes glitchL {
+  0% { transform: translate(-3px, 1px); clip-path: inset(10% 0 60% 0); }
+  50% { transform: translate(2px, -1px); clip-path: inset(50% 0 15% 0); }
+  100% { transform: translate(-2px, 2px); clip-path: inset(30% 0 40% 0); }
+}
+@keyframes glitchR {
+  0% { transform: translate(3px, -1px); clip-path: inset(60% 0 10% 0); }
+  50% { transform: translate(-2px, 1px); clip-path: inset(15% 0 55% 0); }
+  100% { transform: translate(2px, -2px); clip-path: inset(40% 0 25% 0); }
+}
+.hero-name .dim { color: var(--faint); }
+.role-line {
+  font-family: var(--mono);
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--mut);
+  margin: 22px 0 18px;
+  min-height: 1.8em;
+}
+.role-line .gt { color: var(--green); }
+.role-line #roleText { color: var(--txt); }
+.role-line .caret {
+  display: inline-block;
+  width: 10px; height: 1.15em;
+  background: var(--green);
+  vertical-align: text-bottom;
+  animation: blink 0.9s step-end infinite;
+}
+.hero-desc {
+  color: var(--mut);
+  max-width: 520px;
+  font-size: 1.04rem;
+  margin-bottom: 36px;
+}
+.hero-desc b { color: var(--txt); font-weight: 600; }
+.hero-btns { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.85rem; font-weight: 600;
+  text-decoration: none;
+  padding: 15px 30px;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.25s, color 0.25s, border-color 0.25s;
+}
+.btn-solid { background: var(--green); color: #001a10; }
+.btn-solid::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 0.55s;
+}
+.btn-solid:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(0, 255, 156, 0.35); }
+.btn-solid:hover::after { transform: translateX(110%); }
+.btn-line { border: 1px solid var(--line); color: var(--txt); }
+.btn-line:hover { border-color: var(--green); color: var(--green); transform: translateY(-3px); }
+.hero-socials { display: flex; gap: 10px; margin-left: 6px; }
+.hero-socials a {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--mut);
+  transition: all 0.22s;
+}
+.hero-socials a:hover { color: var(--green); border-color: var(--green); transform: translateY(-3px); }
+
+/* ---- interactive terminal ---- */
+.term {
+  position: relative;
+  background: rgba(8, 12, 17, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(0,255,156,0.04), 0 0 60px rgba(0,255,156,0.05);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  overflow: hidden;
+  z-index: 2;
+}
+.term-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: #0d141c;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+}
+.tdot { width: 12px; height: 12px; border-radius: 50%; }
+.term-title { margin-left: 10px; color: var(--faint); font-size: 0.7rem; letter-spacing: 0.06em; }
+.term-hint {
+  margin-left: auto;
+  color: var(--faint); font-size: 0.64rem;
+  border: 1px solid var(--line);
+  padding: 2px 8px; border-radius: 3px;
+}
+.term-screen {
+  height: 360px;
+  padding: 18px 20px;
+  overflow-y: auto;
+  line-height: 1.85;
+}
+.term-screen::-webkit-scrollbar { width: 6px; }
+.term-screen .p { color: var(--green); }
+.term-screen .c { color: var(--txt); }
+.term-screen .o { color: var(--mut); white-space: pre-wrap; }
+.term-screen .k { color: var(--cyan); }
+.term-screen .g { color: var(--green); }
+.term-screen .r { color: var(--red); }
+.term-screen .a { color: var(--amber); }
+.term-input-row { display: flex; align-items: center; gap: 8px; padding: 0 20px 16px; }
+.term-input-row .p { color: var(--green); }
+#termInput {
+  flex: 1;
+  background: none; border: none; outline: none;
+  color: var(--txt);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  caret-color: var(--green);
+}
+
+/* ============ TICKER ============ */
+.ticker-wrap {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg2);
+  overflow: hidden;
+  padding: 13px 0;
+  position: relative;
+  z-index: 2;
+}
+.ticker {
+  display: flex;
+  gap: 56px;
+  width: max-content;
+  animation: scroll 36s linear infinite;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.ticker-wrap:hover .ticker { animation-play-state: paused; }
+@keyframes scroll { to { transform: translateX(-50%); } }
+.ticker .sev-h { color: var(--red); }
+.ticker .sev-m { color: var(--amber); }
+.ticker .sev-l { color: var(--cyan); }
+.ticker .ok { color: var(--green); }
+
+/* ============ STATS ============ */
+#stats { padding: 80px 0; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.stat {
+  background: var(--bg);
+  padding: 38px 30px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+}
+.stat:hover { background: var(--panel); }
+.stat::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s;
+}
+.stat:hover::before { transform: scaleX(1); }
+.stat .v {
+  font-family: var(--mono);
+  font-size: 2.6rem; font-weight: 800;
+  color: var(--txt);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.stat .v b { color: var(--green); font-weight: 800; }
+.stat .l { color: var(--mut); font-size: 0.85rem; margin-top: 8px; }
+.stat .tag { font-family: var(--mono); font-size: 0.64rem; color: var(--faint); margin-top: 14px; display: block; }
+
+/* ============ ABOUT / DOSSIER ============ */
+#about { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.about-grid { display: grid; grid-template-columns: 1fr 0.85fr; gap: 64px; align-items: start; }
+.about-copy p { color: var(--mut); margin-bottom: 18px; font-size: 1.05rem; }
+.about-copy b { color: var(--txt); font-weight: 600; }
+.about-copy .hl { color: var(--green); }
+.about-list { list-style: none; margin-top: 28px; border-top: 1px solid var(--line); }
+.about-list li {
+  display: flex; gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+.about-list li span {
+  font-family: var(--mono);
+  color: var(--green);
+  font-size: 0.74rem;
+  width: 64px; flex-shrink: 0;
+  padding-top: 3px;
+}
+.about-list li b { color: var(--txt); font-weight: 500; }
+.dossier {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: var(--mono);
+  position: relative;
+}
+.dossier::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(0,255,156,0.03) 50%, transparent 100%);
+  animation: scan 4s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+.dossier-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(0,255,156,0.03);
+}
+.dossier-head .t { font-size: 0.72rem; letter-spacing: 0.22em; color: var(--green); }
+.dossier-head .cls { font-size: 0.6rem; color: var(--red); border: 1px solid var(--red); padding: 3px 9px; border-radius: 2px; letter-spacing: 0.12em; }
+.dossier-photo {
+  display: flex;
+  justify-content: center;
+  padding: 24px 22px 4px;
+}
+.dossier-photo img {
+  width: 150px; height: 186px;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  filter: grayscale(55%) contrast(1.04);
+  transition: filter 0.4s;
+}
+.dossier:hover .dossier-photo img { filter: grayscale(0%); }
+.dossier-body { padding: 18px 22px 24px; }
+.drow { display: flex; gap: 14px; padding: 9px 0; border-bottom: 1px dashed rgba(22, 32, 44, 0.9); font-size: 0.76rem; }
+.drow:last-child { border-bottom: none; }
+.drow .dk { color: var(--faint); width: 110px; flex-shrink: 0; }
+.drow .dv { color: var(--txt); }
+.drow .dv.g { color: var(--green); }
+.dossier-certs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.cchip {
+  font-size: 0.68rem;
+  color: var(--cyan);
+  border: 1px solid rgba(33, 212, 253, 0.35);
+  background: rgba(33, 212, 253, 0.06);
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+
+/* ============ SKILLS ============ */
+.skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+.skill-block {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 30px;
+  transition: border-color 0.25s, transform 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.skill-block:hover { border-color: rgba(0, 255, 156, 0.4); transform: translateY(-4px); }
+.skill-block::after {
+  content: attr(data-idx);
+  position: absolute;
+  bottom: -16px; right: 6px;
+  font-family: var(--mono);
+  font-size: 4.6rem; font-weight: 800;
+  color: rgba(125, 141, 161, 0.05);
+}
+.skill-block h3 {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  color: var(--green);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+.skill-block h3::before { content: '▸'; }
+.skill-block .desc { color: var(--faint); font-size: 0.82rem; margin-bottom: 18px; }
+.chip-cloud { display: flex; flex-wrap: wrap; gap: 9px; position: relative; z-index: 1; }
+.chip {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--mut);
+  border: 1px solid var(--line);
+  padding: 6px 13px;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+.chip:hover { color: var(--green); border-color: var(--green); background: var(--green-dim); transform: translateY(-2px); }
+
+/* ============ EXPERIENCE ============ */
+#experience { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.xp-layout { display: grid; grid-template-columns: 270px 1fr; gap: 48px; }
+.xp-tabs { display: flex; flex-direction: column; border-left: 2px solid var(--line); }
+.xp-tab {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  text-align: left;
+  background: none; border: none;
+  color: var(--mut);
+  padding: 16px 22px;
+  border-left: 2px solid transparent;
+  margin-left: -2px;
+  transition: all 0.22s;
+}
+.xp-tab .co { display: block; font-size: 0.86rem; }
+.xp-tab .yr { display: block; font-size: 0.64rem; color: var(--faint); margin-top: 3px; }
+.xp-tab:hover { color: var(--green); background: var(--green-dim); }
+.xp-tab.active { color: var(--green); border-left-color: var(--green); background: var(--green-dim); }
+.xp-panel { display: none; animation: fadeUp 0.4s ease; }
+.xp-panel.active { display: block; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.xp-role { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+.xp-role .at { color: var(--green); }
+.xp-meta {
+  font-family: var(--mono);
+  color: var(--faint); font-size: 0.76rem;
+  margin: 8px 0 24px;
+  display: flex; gap: 18px; flex-wrap: wrap;
+}
+.xp-panel ul { list-style: none; }
+.xp-panel li {
+  position: relative;
+  color: var(--mut);
+  padding: 0 0 14px 28px;
+  font-size: 0.98rem;
+}
+.xp-panel li::before {
+  content: '▹';
+  position: absolute; left: 0;
+  color: var(--green);
+  font-size: 1.05rem;
+}
+.xp-panel li b { color: var(--txt); font-weight: 600; }
+.xp-stack { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+/* ============ PROJECTS ============ */
+.proj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; perspective: 1200px; }
+.proj {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 34px;
+  display: flex; flex-direction: column;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+.proj:hover { border-color: rgba(0, 255, 156, 0.45); box-shadow: 0 24px 70px rgba(0,0,0,0.5), 0 0 40px rgba(0,255,156,0.06); }
+.proj::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s;
+}
+.proj:hover::before { transform: scaleX(1); }
+.proj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.proj-id { font-family: var(--mono); font-size: 0.7rem; color: var(--faint); letter-spacing: 0.15em; }
+.proj-status {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  display: flex; align-items: center; gap: 7px;
+  color: var(--mut);
+}
+.proj-status .led { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+.proj-status.run .led { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: pulse 1.6s infinite; }
+.proj-links { display: flex; gap: 14px; }
+.proj-links a { color: var(--mut); transition: color 0.2s, transform 0.2s; display: flex; }
+.proj-links a:hover { color: var(--green); transform: translateY(-2px); }
+.proj h3 { font-size: 1.32rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+.proj > p { color: var(--mut); font-size: 0.93rem; flex: 1; margin-bottom: 22px; }
+.proj-foot { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); padding-top: 18px; }
+.proj-foot span { font-family: var(--mono); font-size: 0.7rem; color: var(--faint); }
+.proj-foot span::before { content: '# '; color: var(--green); }
+.proj-cta { text-align: center; margin-top: 48px; }
+.proj-cta a {
+  font-family: var(--mono);
+  color: var(--green);
+  text-decoration: none;
+  font-size: 0.88rem;
+  border-bottom: 1px dashed var(--green);
+  padding-bottom: 3px;
+  transition: opacity 0.2s;
+}
+.proj-cta a:hover { opacity: 0.7; }
+
+/* ============ EDUCATION ============ */
+#education { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.edu-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; }
+.edu-col { display: flex; flex-direction: column; gap: 30px; }
+.edu-main {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 38px;
+  position: relative;
+  overflow: hidden;
+}
+.edu-main::after {
+  content: 'EDU';
+  position: absolute;
+  bottom: -28px; right: -4px;
+  font-family: var(--mono);
+  font-size: 7rem; font-weight: 800;
+  color: rgba(125, 141, 161, 0.04);
+}
+.edu-flag {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  padding: 4px 11px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+.edu-flag.next { color: var(--amber); border: 1px solid rgba(255, 177, 66, 0.4); background: rgba(255, 177, 66, 0.06); }
+.edu-flag.done { color: var(--green); border: 1px solid rgba(0, 255, 156, 0.4); background: var(--green-dim); }
+.edu-school { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.edu-deg { color: var(--cyan); font-family: var(--mono); font-size: 0.85rem; margin: 8px 0 4px; }
+.edu-dates { color: var(--faint); font-family: var(--mono); font-size: 0.74rem; margin-bottom: 20px; }
+.edu-main > p { color: var(--mut); font-size: 0.94rem; }
+.edu-honors { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
+.honor {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--amber);
+  border: 1px solid rgba(255, 177, 66, 0.4);
+  background: rgba(255, 177, 66, 0.06);
+  padding: 5px 12px;
+  border-radius: 3px;
+}
+.edu-course-label { font-family: var(--mono); font-size: 0.72rem; color: var(--faint); margin-bottom: 12px; letter-spacing: 0.1em; }
+
+/* ============ CERTIFICATIONS ============ */
+.cert-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.cert-card {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 32px;
+  display: flex; flex-direction: column;
+  transition: border-color 0.25s, transform 0.25s;
+  overflow: hidden;
+}
+.cert-card:hover { border-color: rgba(33, 212, 253, 0.5); transform: translateY(-4px); }
+.cert-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s;
+}
+.cert-card:hover::before { transform: scaleX(1); }
+.cert-badge {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+  border: 1px solid rgba(33, 212, 253, 0.35);
+  background: rgba(33, 212, 253, 0.06);
+  padding: 4px 11px;
+  border-radius: 3px;
+  align-self: flex-start;
+  margin-bottom: 18px;
+}
+.cert-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.01em; }
+.cert-card p { color: var(--mut); font-size: 0.88rem; flex: 1; margin-bottom: 20px; }
+.cert-verify {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--green);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--green);
+  padding-bottom: 2px;
+  align-self: flex-start;
+  transition: opacity 0.2s;
+}
+.cert-verify:hover { opacity: 0.7; }
+.cert-verify.nolink { color: var(--faint); border-bottom-color: var(--faint); pointer-events: none; }
+
+/* ============ CONTACT ============ */
+#contact { padding: 150px 0 130px; text-align: center; }
+.contact-pre { font-family: var(--mono); color: var(--green); font-size: 0.85rem; margin-bottom: 20px; }
+.contact-big {
+  font-size: clamp(2.6rem, 7vw, 5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin-bottom: 26px;
+}
+.contact-big .alt { color: var(--faint); }
+#contact > .wrap > p { color: var(--mut); max-width: 540px; margin: 0 auto 44px; font-size: 1.06rem; }
+.contact-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.contact-mail {
+  font-family: var(--mono);
+  margin-top: 36px;
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+.contact-mail a { color: var(--cyan); text-decoration: none; }
+.contact-mail a:hover { text-decoration: underline; }
+
+/* ============ FOOTER ============ */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 30px 0 90px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+@media (min-width: 901px) { footer { padding-bottom: 30px; } }
+.foot-grid { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.foot-grid .g { color: var(--green); }
+.uptime { display: flex; align-items: center; gap: 8px; }
+
+/* ============ REVEAL ============ */
+.rv { opacity: 0; transform: translateY(34px); transition: opacity 0.8s cubic-bezier(0.22,1,0.36,1), transform 0.8s cubic-bezier(0.22,1,0.36,1); }
+.rv.in { opacity: 1; transform: none; }
+.rv-d1 { transition-delay: 0.08s; }
+.rv-d2 { transition-delay: 0.16s; }
+.rv-d3 { transition-delay: 0.24s; }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+  .about-grid, .edu-grid { grid-template-columns: 1fr; }
+  .skills-grid, .proj-grid { grid-template-columns: 1fr; }
+  .cert-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .xp-layout { grid-template-columns: 1fr; gap: 28px; }
+  .xp-tabs { flex-direction: row; overflow-x: auto; border-left: none; border-bottom: 2px solid var(--line); }
+  .xp-tab { border-left: none; border-bottom: 2px solid transparent; margin-left: 0; margin-bottom: -2px; white-space: nowrap; }
+  .xp-tab.active { border-bottom-color: var(--green); }
+  .nav-links {
+    position: fixed; inset: 0;
+    background: rgba(5, 7, 9, 0.98);
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    display: none;
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a { font-size: 1rem; }
+  .hamburger { display: flex; }
+  section { padding: 80px 0; }
+  .sec-ghost { display: none; }
+  .resume-fab { bottom: 20px; right: 20px; padding: 12px 18px; }
+}
+</style>
 </head>
 <body>
 
-<!-- Background layers -->
-<canvas class="matrix" id="matrix" aria-hidden="true"></canvas>
-<div class="scanlines" aria-hidden="true"></div>
-<div class="vignette" aria-hidden="true"></div>
+<div class="cursor-dot" id="cDot"></div>
+<div class="cursor-ring" id="cRing"></div>
+<div id="scrollbar"></div>
 
-<!-- Custom cursor -->
-<div class="cursor" id="cursor" aria-hidden="true"></div>
-<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-
-<!-- Scroll progress -->
-<div class="progress" id="progress" aria-hidden="true"></div>
-
-<!-- Status ticker -->
-<div class="statusbar" aria-hidden="true">
-  <div class="status-track">
-    <span><i class="led led-ok"></i> SYSTEM: ONLINE</span>
-    <span class="div">::</span>
-    <span>OPERATOR: ashishdev13</span>
-    <span class="div">::</span>
-    <span>ROLE: SECURITY ENGINEER</span>
-    <span class="div">::</span>
-    <span><i class="led led-ok"></i> STATUS: OPEN TO ROLES</span>
-    <span class="div">::</span>
-    <span>LOC: TUCSON, AZ -&gt; CH</span>
-    <span class="div">::</span>
-    <span>CLEARANCE: PUBLIC</span>
-    <span class="div">::</span>
-    <span><i class="led led-ok"></i> SYSTEM: ONLINE</span>
-    <span class="div">::</span>
-    <span>OPERATOR: ashishdev13</span>
-    <span class="div">::</span>
-    <span>ROLE: SECURITY ENGINEER</span>
-    <span class="div">::</span>
-    <span><i class="led led-ok"></i> STATUS: OPEN TO ROLES</span>
-    <span class="div">::</span>
-    <span>LOC: TUCSON, AZ -&gt; CH</span>
-    <span class="div">::</span>
-    <span>CLEARANCE: PUBLIC</span>
-    <span class="div">::</span>
+<!-- ============ BOOT ============ -->
+<div id="boot">
+  <div class="boot-inner">
+    <div class="boot-log" id="bootLog"></div>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+    <div class="boot-pct" id="bootPct">0%</div>
   </div>
 </div>
 
-<!-- Nav -->
-<header class="nav">
-  <a class="nav-mark" href="#top" data-cursor="link">
-    <span class="mark-glyph">A//</span>
-    <span class="mark-text">ashish_dev_choudhary</span>
-  </a>
-  <nav class="nav-links" aria-label="Primary">
-    <a href="#work" data-cursor="link"><span>01.</span>work</a>
-    <a href="#about" data-cursor="link"><span>02.</span>about</a>
-    <a href="#skills" data-cursor="link"><span>03.</span>skills</a>
-    <a href="#contact" data-cursor="link"><span>04.</span>contact</a>
-  </nav>
-  <a class="nav-resume" href="Ashish_Dev_Choudhary_Resume.pdf" target="_blank" rel="noopener" data-cursor="link" aria-label="Download resume">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <span>./resume.pdf</span>
-  </a>
-</header>
-
-<!-- Hero -->
-<section class="hero" id="top">
-  <div class="hero-grid">
-    <div class="hero-main">
-      <div class="prompt reveal"><span class="psign">$</span> whoami<span class="cc">_</span></div>
-
-      <h1 class="display" data-text="SECURITY RESEARCH & OFFENSIVE CRAFT">
-        <span class="line-mask"><span class="line-inner">Security research</span></span>
-        <span class="line-mask"><span class="line-inner">&amp; <span class="hl">offensive craft</span><span class="dot-end">.</span></span></span>
-      </h1>
-
-      <p class="hero-sub reveal">
-        I build tools and break systems for a living - threat intelligence, vulnerability
-        research, and automation that turns noise into signal. A recent
-        <strong>Cyber Operations</strong> graduate from the University of Arizona,
-        now a cybersecurity engineer focused on SOC, penetration testing, and OSINT.
-      </p>
-
-      <div class="hero-cta reveal">
-        <a href="#work" class="btn btn-primary" data-cursor="view">
-          <span>./view_operations</span>
-          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <a href="#contact" class="btn btn-ghost" data-cursor="link">establish_connection</a>
-      </div>
-    </div>
-
-    <aside class="hero-readout reveal">
-      <div class="readout-head"><span class="led led-ok"></span> live_metrics</div>
-      <ul class="readout-list">
-        <li><span class="rk">projects_shipped</span><b data-count="5" data-suffix="+">5+</b></li>
-        <li><span class="rk">gpa // dean's_list</span><b>3.5</b></li>
-        <li><span class="rk">weekly_incidents</span><b data-count="100" data-suffix="+">100+</b></li>
-        <li><span class="rk">industry_certs</span><b data-count="3">3</b></li>
-        <li><span class="rk">resolution_rate</span><b data-count="99" data-suffix="%">99%</b></li>
-        <li><span class="rk">exposure_reduced</span><b data-count="70" data-suffix="%">70%</b></li>
-      </ul>
-    </aside>
-  </div>
-
-  <a class="scroll-hint" href="#marquee" data-cursor="link" aria-label="Scroll">
-    <span></span><small>scroll</small>
-  </a>
-</section>
-
-<!-- Marquee / threat feed -->
-<section class="marquee" id="marquee" aria-hidden="true">
-  <div class="marquee-track">
-    <span>THREAT INTELLIGENCE</span><span class="sep">/</span>
-    <span>VULNERABILITY RESEARCH</span><span class="sep">/</span>
-    <span>RED TEAMING</span><span class="sep">/</span>
-    <span>OSINT</span><span class="sep">/</span>
-    <span>MALWARE ANALYSIS</span><span class="sep">/</span>
-    <span>DIGITAL FORENSICS</span><span class="sep">/</span>
-    <span>SOC OPERATIONS</span><span class="sep">/</span>
-    <span>OFFENSIVE SECURITY</span><span class="sep">/</span>
-    <span>THREAT INTELLIGENCE</span><span class="sep">/</span>
-    <span>VULNERABILITY RESEARCH</span><span class="sep">/</span>
-    <span>RED TEAMING</span><span class="sep">/</span>
-    <span>OSINT</span><span class="sep">/</span>
-    <span>MALWARE ANALYSIS</span><span class="sep">/</span>
-    <span>DIGITAL FORENSICS</span><span class="sep">/</span>
-    <span>SOC OPERATIONS</span><span class="sep">/</span>
-    <span>OFFENSIVE SECURITY</span><span class="sep">/</span>
-  </div>
-</section>
-
-<!-- Work -->
-<section class="section work" id="work">
-  <header class="sec-head">
-    <span class="eyebrow">// 01 - operations_log</span>
-    <h2 class="sec-title">Tools I've built, <span class="hl">bugs I've found.</span></h2>
-    <p class="sec-kicker">
-      A short list of things that made it past my usual delete-it filter - shipped,
-      tested, and still running somewhere.
-    </p>
-  </header>
-
-  <ul class="work-grid">
-    <li class="panel work-card reveal" data-cursor="view">
-      <a href="https://github.com/Ashishdev13/web-vulnerability-scanner" target="_blank" rel="noopener">
-        <div class="work-top">
-          <span class="work-num">OP-01</span>
-          <span class="work-status"><i class="led led-ok"></i> DEPLOYED · 2025</span>
-        </div>
-        <h3 class="work-title">Web Vulnerability Scanner</h3>
-        <p class="work-desc">Automated scanner for SQLi, XSS, and SSL/TLS misconfigurations across web targets.</p>
-        <div class="work-tags"><span>Python</span><span>SQLi</span><span>XSS</span><span>SSL/TLS</span></div>
-        <div class="work-arrow"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-      </a>
-    </li>
-
-    <li class="panel work-card reveal" data-cursor="view">
-      <a href="https://github.com/Ashishdev13/OSINT-Reconnaissance-Automation-Tool" target="_blank" rel="noopener">
-        <div class="work-top">
-          <span class="work-num">OP-02</span>
-          <span class="work-status"><i class="led led-ok"></i> DEPLOYED · 2025</span>
-        </div>
-        <h3 class="work-title">OSINT Reconnaissance Automation</h3>
-        <p class="work-desc">Recon pipeline chaining DNS, Shodan, and subdomain discovery into one report.</p>
-        <div class="work-tags"><span>Python</span><span>DNS</span><span>Shodan</span><span>Recon</span></div>
-        <div class="work-arrow"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-      </a>
-    </li>
-
-    <li class="panel work-card reveal" data-cursor="view">
-      <a href="https://github.com/Ashishdev13" target="_blank" rel="noopener">
-        <div class="work-top">
-          <span class="work-num">OP-03</span>
-          <span class="work-status"><i class="led led-run"></i> ACTIVE · 2026</span>
-        </div>
-        <h3 class="work-title">LLM-Driven OSINT Framework</h3>
-        <p class="work-desc">Agentic recon framework using ReAct and MRKL reasoning to drive OSINT tooling.</p>
-        <div class="work-tags"><span>Python</span><span>LLM</span><span>ReAct</span><span>MRKL</span></div>
-        <div class="work-arrow"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-      </a>
-    </li>
-
-    <li class="panel work-card reveal" data-cursor="view">
-      <a href="https://badusb.io" target="_blank" rel="noopener">
-        <div class="work-top">
-          <span class="work-num">OP-04</span>
-          <span class="work-status"><i class="led led-ok"></i> DEPLOYED · 2024</span>
-        </div>
-        <h3 class="work-title">AI BadUSB Script Generator</h3>
-        <p class="work-desc">LLM tool that generates DuckyScript payloads for Flipper Zero red-team drops.</p>
-        <div class="work-tags"><span>LLM</span><span>DuckyScript</span><span>Red Team</span><span>Flipper</span></div>
-        <div class="work-arrow"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-      </a>
-    </li>
-
-    <li class="panel work-card reveal" data-cursor="view">
-      <a href="https://github.com/Ashishdev13/Decoy-Honeypot-Deployment-Assistant" target="_blank" rel="noopener">
-        <div class="work-top">
-          <span class="work-num">OP-05</span>
-          <span class="work-status"><i class="led led-ok"></i> DEPLOYED · 2024</span>
-        </div>
-        <h3 class="work-title">Honeypot Deployment Assistant</h3>
-        <p class="work-desc">Automates decoy deployment and maps captured attacker TTPs to MITRE ATT&amp;CK.</p>
-        <div class="work-tags"><span>Python</span><span>Honeypot</span><span>TTP</span><span>Automation</span></div>
-        <div class="work-arrow"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-      </a>
-    </li>
-
-    <li class="panel work-card reveal" data-cursor="view">
-      <a href="https://github.com/Ashishdev13/Password-Strength-Analyzer" target="_blank" rel="noopener">
-        <div class="work-top">
-          <span class="work-num">OP-06</span>
-          <span class="work-status"><i class="led led-ok"></i> DEPLOYED · 2024</span>
-        </div>
-        <h3 class="work-title">Password Strength Analyzer</h3>
-        <p class="work-desc">Entropy-based password scorer cross-checked against known breach datasets.</p>
-        <div class="work-tags"><span>Python</span><span>Entropy</span><span>Breach DB</span></div>
-        <div class="work-arrow"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-      </a>
-    </li>
-  </ul>
-</section>
-
-<!-- About -->
-<section class="section about" id="about">
-  <header class="sec-head">
-    <span class="eyebrow">// 02 - operator_profile</span>
-    <h2 class="sec-title">The short <span class="hl">version.</span></h2>
-  </header>
-
-  <div class="about-grid">
-    <div class="about-body panel reveal">
-      <p class="lead">
-        I'm a recent <strong>Cyber Operations</strong> graduate from the
-        University of Arizona (BAS, CS minor). I spend most of my time inside
-        other people's systems - legally - and the rest writing Python to make
-        that work less tedious.
-      </p>
-      <p>
-        Past lives include a Junior SOC Analyst role at CyberEyeAW and a Cyber
-        Intelligence internship at CogMac in New Delhi. I'm currently a
-        Cybersecurity Fellow with Handshake AI, evaluating LLM outputs on
-        offensive-security prompts, and most recently I designed an AI-driven
-        security evaluation framework that critiques LLM-generated code against
-        the OWASP Top 10.
-      </p>
-      <p>
-        This September I start an MSE in Information and Cyber Security at OST
-        (Ostschweizer Fachhochschule) in Rapperswil, Switzerland.
-      </p>
-
-      <ul class="about-list">
-        <li><span>now</span><b>Open to SOC, Pentest &amp; Security Engineer roles</b></li>
-        <li><span>built</span><b>AI security eval framework vs OWASP Top 10</b></li>
-        <li><span>stack</span><b>Python · Semgrep · Bandit · YARA · Ghidra · Volatility</b></li>
-        <li><span>certs</span><b>CompTIA Security+ · eJPT · ICCA</b></li>
-        <li><span>next</span><b>MSE Info &amp; Cyber Security, OST Switzerland · Sep 2026</b></li>
-      </ul>
-    </div>
-
-    <aside class="about-card panel reveal">
-      <div class="about-card-head">
-        <span class="dots"><i></i><i></i><i></i></span>
-        <span>ashish@soc:~</span>
-      </div>
-      <pre class="mono">
-<span class="c-dim">$</span> whoami
-<span class="c-out">ashishdev13</span>
-
-<span class="c-dim">$</span> cat ~/.focus
-<span class="c-out">- threat intelligence
-- vuln research
-- red team automation
-- LLM x security</span>
-
-<span class="c-dim">$</span> uptime
-<span class="c-out">2022-2026 · GPA 3.5 · dean's list</span>
-
-<span class="c-dim">$</span> location
-<span class="c-out">Tucson, AZ -> Switzerland 2026</span>
-
-<span class="c-dim">$</span> <span class="caret">▍</span></pre>
-    </aside>
-  </div>
-</section>
-
-<!-- Experience -->
-<section class="section timeline" id="experience">
-  <header class="sec-head">
-    <span class="eyebrow">// mission_log - experience</span>
-    <h2 class="sec-title">A <span class="hl">timeline</span> of paid curiosity.</h2>
-  </header>
-
-  <ol class="time-list">
-    <li class="time-item panel reveal">
-      <div class="time-date">2025 - NOW</div>
-      <div class="time-body">
-        <h3>Cybersecurity Fellow</h3>
-        <p class="org">Handshake AI · San Francisco, CA</p>
-        <p class="time-text">Auditing prompt-response pairs and evaluating LLM outputs on cybersecurity-focused projects. Designing domain-specific prompts to improve correctness and alignment.</p>
-      </div>
-    </li>
-    <li class="time-item panel reveal">
-      <div class="time-date">JAN - MAY 2026</div>
-      <div class="time-body">
-        <h3>UG Cybersecurity Research Assistant</h3>
-        <p class="org">University of Arizona · Tucson, AZ</p>
-        <p class="time-text">Designed a critique-based evaluation framework for LLM-generated code against OWASP Top 10. Built a Python pipeline that combined static analysis, rule-based scanning (Semgrep/Bandit), and LLM reasoning.</p>
-      </div>
-    </li>
-    <li class="time-item panel reveal">
-      <div class="time-date">MAY - AUG 2025</div>
-      <div class="time-body">
-        <h3>Jr. Security Operations Analyst</h3>
-        <p class="org">CyberEyeAW · Sierra Vista, AZ</p>
-        <p class="time-text">Triaged 100+ weekly security incidents with a 99% resolution rate. Ran vulnerability assessments that reduced exposure by 70%. Collaborated with SOC teams on ThreatLocker tuning - cutting response time 30%.</p>
-      </div>
-    </li>
-    <li class="time-item panel reveal">
-      <div class="time-date">MAY - AUG 2024</div>
-      <div class="time-body">
-        <h3>Cyber Intelligence Intern</h3>
-        <p class="org">CogMac · New Delhi, India</p>
-        <p class="time-text">Investigated 50+ risks in hardware and financial systems, helping cut response time by 30%. Documented 25+ adversary TTPs via OSINT - playbooks adopted by 7 teams. Automated data pipelines that saved ~40 hrs/month.</p>
-      </div>
-    </li>
-  </ol>
-</section>
-
-<!-- Education -->
-<section class="section timeline" id="education">
-  <header class="sec-head">
-    <span class="eyebrow">// training_record - education</span>
-    <h2 class="sec-title">Where I <span class="hl">trained.</span></h2>
-  </header>
-
-  <ol class="time-list">
-    <li class="time-item panel reveal">
-      <div class="time-date">SEP 2026 - 2028</div>
-      <div class="time-body">
-        <h3>MSE in Information and Cyber Security</h3>
-        <p class="org">OST - Ostschweizer Fachhochschule · Rapperswil, Switzerland</p>
-        <p class="time-text">Starting September 2026. An 18-month, 3-semester master's focused on information and cyber security.</p>
-      </div>
-    </li>
-    <li class="time-item panel reveal">
-      <div class="time-date">AUG 2022 - MAY 2026</div>
-      <div class="time-body">
-        <h3>BAS in Cyber Operations, Minor in Computer Science</h3>
-        <p class="org">University of Arizona · Tucson, AZ</p>
-        <p class="time-text">Completed May 2026. GPA 3.5/4.0, Dean's List. Coursework across active cyber defense, threat intelligence, forensics, and cyber warfare.</p>
-      </div>
-    </li>
-  </ol>
-</section>
-
-<!-- Skills -->
-<section class="section skills" id="skills">
-  <header class="sec-head">
-    <span class="eyebrow">// 03 - capability_matrix</span>
-    <h2 class="sec-title">Working <span class="hl">toolbox.</span></h2>
-  </header>
-
-  <div class="skills-grid">
-    <article class="skill-card panel reveal">
-      <header><span>[01]</span><h4>Offensive</h4></header>
-      <p>Penetration testing, red teaming, vulnerability research, exploit development, reverse engineering.</p>
-      <ul><li>Burp Suite</li><li>Metasploit</li><li>Nmap</li><li>Nessus</li><li>Ghidra</li><li>John</li><li>Hashcat</li></ul>
-    </article>
-    <article class="skill-card panel reveal">
-      <header><span>[02]</span><h4>Defensive</h4></header>
-      <p>SOC operations, incident response, threat hunting, SIEM tuning, forensic triage.</p>
-      <ul><li>Splunk</li><li>Wireshark</li><li>Snort</li><li>ThreatLocker</li><li>YARA</li><li>Volatility</li></ul>
-    </article>
-    <article class="skill-card panel reveal">
-      <header><span>[03]</span><h4>Languages</h4></header>
-      <p>Python-first. Comfortable low-level when required, plus the web languages for building tools around findings.</p>
-      <ul><li>Python</li><li>Java</li><li>C</li><li>JavaScript</li><li>Bash</li><li>PowerShell</li><li>SQL</li></ul>
-    </article>
-    <article class="skill-card panel reveal">
-      <header><span>[04]</span><h4>Frameworks</h4></header>
-      <p>Mapping work to standards the rest of the org actually cares about.</p>
-      <ul><li>MITRE ATT&amp;CK</li><li>NIST CSF</li><li>OWASP Top 10</li><li>ISO 27001</li><li>CIS Controls</li></ul>
-    </article>
-    <article class="skill-card panel reveal">
-      <header><span>[05]</span><h4>Infra &amp; Cloud</h4></header>
-      <p>Lab and prod environments across hypervisors and cloud providers.</p>
-      <ul><li>AWS</li><li>Azure</li><li>Docker</li><li>Linux</li><li>Active Directory</li><li>VMware</li></ul>
-    </article>
-    <article class="skill-card panel reveal">
-      <header><span>[06]</span><h4>Analysis</h4></header>
-      <p>Turning raw telemetry and malware into actionable intel.</p>
-      <ul><li>Static &amp; dynamic analysis</li><li>Packet inspection</li><li>OSINT</li><li>Threat modeling</li></ul>
-    </article>
-  </div>
-</section>
-
-<!-- Contact -->
-<section class="section contact" id="contact">
-  <div class="contact-wrap panel reveal">
-    <span class="eyebrow">// 04 - establish_connection</span>
-    <h2 class="contact-title">
-      <span>Let's build something</span>
-      <span class="hl">worth breaking.</span>
-    </h2>
-
-    <a class="contact-cta" href="mailto:ashishdevchoudhary@gmail.com" data-cursor="mail">
-      <span>ashishdevchoudhary@gmail.com</span>
-      <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
-
-    <div class="contact-links">
-      <a href="https://linkedin.com/in/ashishdev13" target="_blank" rel="noopener" data-cursor="link">
-        <span>[ LinkedIn ]</span>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-      </a>
-      <a href="https://github.com/Ashishdev13" target="_blank" rel="noopener" data-cursor="link">
-        <span>[ GitHub ]</span>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-      </a>
-      <a href="tel:[phone removed]" data-cursor="link">
-        <span>[ [phone removed] ]</span>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-      </a>
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#hero">ashish<b>@</b>sec:~<span class="blink">▮</span></a>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="navLinks">
+      <a href="#about"><span class="idx">01.</span>about</a>
+      <a href="#skills"><span class="idx">02.</span>skills</a>
+      <a href="#experience"><span class="idx">03.</span>experience</a>
+      <a href="#projects"><span class="idx">04.</span>projects</a>
+      <a href="#education"><span class="idx">05.</span>education</a>
+      <a href="#certifications"><span class="idx">06.</span>certs</a>
+      <a href="#contact" class="nav-cta">./connect</a>
     </div>
   </div>
+</nav>
 
-  <footer class="foot">
-    <div>© 2026 ashish_dev_choudhary</div>
-    <div class="foot-mid">// built in tucson, az</div>
+<!-- ============ RESUME FAB ============ -->
+<a class="resume-fab" href="Ashish_Dev_Choudhary_Resume.pdf" target="_blank" rel="noopener">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+  resume.pdf
+</a>
+
+<!-- ============ HERO ============ -->
+<section id="hero">
+  <canvas id="matrix"></canvas>
+  <div class="wrap hero-grid" style="position:relative; z-index:2;">
     <div>
-      <button class="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" data-cursor="link">^ back_to_top</button>
+      <div class="tagline"><span class="live-dot"></span> SECURITY ENGINEER :: OPEN TO ROLES :: TUCSON, AZ -> CH</div>
+      <h1 class="hero-name">
+        <span class="row glitch" data-text="ASHISH DEV">ASHISH DEV</span>
+        <span class="row glitch dim" data-text="CHOUDHARY_">CHOUDHARY_</span>
+      </h1>
+      <div class="role-line"><span class="gt">&gt;</span> <span id="roleText"></span><span class="caret"></span></div>
+      <p class="hero-desc">I build tools and break systems for a living - <b>threat intelligence</b>, <b>vulnerability research</b>, and <b>automation</b> that turns noise into signal. A recent Cyber Operations graduate from the University of Arizona, focused on SOC, penetration testing, and OSINT.</p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn btn-solid">./view_operations</a>
+        <a href="#contact" class="btn btn-line">establish_connection</a>
+        <div class="hero-socials">
+          <a href="https://github.com/Ashishdev13" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.4.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          </a>
+          <a href="https://linkedin.com/in/ashishdev13" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+          </a>
+          <a href="mailto:ashishdevchoudhary@gmail.com" aria-label="Email">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
+        </div>
+      </div>
     </div>
-  </footer>
+    <div class="term">
+      <div class="term-bar">
+        <span class="tdot" style="background:#ff5f57"></span>
+        <span class="tdot" style="background:#febc2e"></span>
+        <span class="tdot" style="background:#28c840"></span>
+        <span class="term-title">ashish@sec — zsh</span>
+        <span class="term-hint">interactive · try "help"</span>
+      </div>
+      <div class="term-screen" id="termScreen"></div>
+      <div class="term-input-row">
+        <span class="p">ashish@sec:~$</span>
+        <input id="termInput" type="text" autocomplete="off" spellcheck="false" aria-label="Terminal input">
+      </div>
+    </div>
+  </div>
 </section>
 
-<script src="script.js" defer></script>
+<!-- ============ TICKER ============ -->
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<!-- ============ STATS ============ -->
+<section id="stats">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat rv"><div class="v"><b data-count="100">0</b>+</div><div class="l">Weekly incidents triaged</div><span class="tag">// CyberEyeAW SOC</span></div>
+      <div class="stat rv rv-d1"><div class="v"><b data-count="99">0</b>%</div><div class="l">Incident resolution rate</div><span class="tag">// real-time response</span></div>
+      <div class="stat rv rv-d2"><div class="v"><b data-count="70">0</b>%</div><div class="l">System exposure reduced</div><span class="tag">// vulnerability mgmt</span></div>
+      <div class="stat rv rv-d3"><div class="v"><b data-count="3">0</b></div><div class="l">Industry certifications</div><span class="tag">// Security+ eJPT ICCA</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="sec-ghost">WHOAMI</div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">01.</span>
+      <h2 class="sec-title">cat about.md</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-copy rv">
+        <p>I'm a recent <b>Cyber Operations</b> graduate from the <b>University of Arizona</b> (BAS, CS minor). I spend most of my time inside other people's systems - <span class="hl">legally</span> - and the rest writing Python to make that work less tedious.</p>
+        <p>Past lives include a <b>Junior SOC Analyst</b> role at CyberEyeAW and a <b>Cyber Intelligence internship</b> at CogMac in New Delhi. I'm currently a <b>Cybersecurity Fellow with Handshake AI</b>, evaluating LLM outputs on offensive-security prompts, and most recently I designed an AI-driven security evaluation framework that critiques LLM-generated code against the OWASP Top 10.</p>
+        <p>This September I start an <b>MSE in Information and Cyber Security at OST</b> (Ostschweizer Fachhochschule) in Rapperswil, <span class="hl">Switzerland</span>.</p>
+        <ul class="about-list">
+          <li><span>now</span><b>Open to SOC, Pentest & Security Engineer roles</b></li>
+          <li><span>built</span><b>AI security eval framework vs OWASP Top 10</b></li>
+          <li><span>stack</span><b>Python · Semgrep · Bandit · YARA · Ghidra · Volatility</b></li>
+          <li><span>certs</span><b>CompTIA Security+ · eJPT · ICCA</b></li>
+          <li><span>next</span><b>MSE Info & Cyber Security, OST Switzerland · Sep 2026</b></li>
+        </ul>
+      </div>
+      <div class="dossier rv rv-d1">
+        <div class="dossier-head">
+          <span class="t">OPERATOR DOSSIER</span>
+          <span class="cls">CLEARED</span>
+        </div>
+        <div class="dossier-photo">
+          <img src="profile.jpg" alt="Ashish Dev Choudhary at his University of Arizona graduation">
+        </div>
+        <div class="dossier-body">
+          <div class="drow"><span class="dk">HANDLE</span><span class="dv">ashishdev13</span></div>
+          <div class="drow"><span class="dk">ROLE</span><span class="dv g">Cybersecurity Engineer</span></div>
+          <div class="drow"><span class="dk">LOCATION</span><span class="dv">Tucson, AZ -> Switzerland 2026</span></div>
+          <div class="drow"><span class="dk">EDUCATION</span><span class="dv">BAS Cyber Ops, UArizona (2026)</span></div>
+          <div class="drow"><span class="dk">NEXT</span><span class="dv">MSE Info & Cyber Security @ OST</span></div>
+          <div class="drow"><span class="dk">FOCUS</span><span class="dv">Threat Intel · Vuln Research · OSINT</span></div>
+          <div class="drow"><span class="dk">WEAPON</span><span class="dv g">Python 3.x</span></div>
+          <div class="drow"><span class="dk">STATUS</span><span class="dv g">● OPEN TO ROLES</span></div>
+          <div class="drow">
+            <span class="dk">CERTS</span>
+            <div class="dossier-certs">
+              <span class="cchip">Security+</span><span class="cchip">eJPT</span><span class="cchip">ICCA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SKILLS ============ -->
+<section id="skills">
+  <div class="sec-ghost">ARSENAL</div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">02.</span>
+      <h2 class="sec-title">./arsenal --list</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-block rv" data-idx="01">
+        <h3>OFFENSIVE</h3>
+        <p class="desc">Penetration testing, red teaming, vulnerability research, exploit development, reverse engineering.</p>
+        <div class="chip-cloud">
+          <span class="chip">Burp Suite</span><span class="chip">Metasploit</span><span class="chip">Nmap</span><span class="chip">Nessus</span><span class="chip">Ghidra</span><span class="chip">John the Ripper</span><span class="chip">Hashcat</span>
+        </div>
+      </div>
+      <div class="skill-block rv rv-d1" data-idx="02">
+        <h3>DEFENSIVE</h3>
+        <p class="desc">SOC operations, incident response, threat hunting, SIEM tuning, forensic triage.</p>
+        <div class="chip-cloud">
+          <span class="chip">Splunk</span><span class="chip">Wireshark</span><span class="chip">Snort</span><span class="chip">ThreatLocker</span><span class="chip">YARA</span><span class="chip">Volatility</span>
+        </div>
+      </div>
+      <div class="skill-block rv" data-idx="03">
+        <h3>LANGUAGES</h3>
+        <p class="desc">Python-first. Comfortable low-level when required, plus the web languages for building tools around findings.</p>
+        <div class="chip-cloud">
+          <span class="chip">Python</span><span class="chip">Java</span><span class="chip">C</span><span class="chip">JavaScript</span><span class="chip">Bash</span><span class="chip">PowerShell</span><span class="chip">SQL</span>
+        </div>
+      </div>
+      <div class="skill-block rv rv-d1" data-idx="04">
+        <h3>FRAMEWORKS</h3>
+        <p class="desc">Mapping work to standards the rest of the org actually cares about.</p>
+        <div class="chip-cloud">
+          <span class="chip">MITRE ATT&CK</span><span class="chip">NIST CSF</span><span class="chip">OWASP Top 10</span><span class="chip">ISO 27001</span><span class="chip">CIS Controls</span>
+        </div>
+      </div>
+      <div class="skill-block rv" data-idx="05">
+        <h3>INFRA & CLOUD</h3>
+        <p class="desc">Lab and prod environments across hypervisors and cloud providers.</p>
+        <div class="chip-cloud">
+          <span class="chip">AWS</span><span class="chip">Azure</span><span class="chip">Docker</span><span class="chip">Linux</span><span class="chip">Active Directory</span><span class="chip">VMware</span>
+        </div>
+      </div>
+      <div class="skill-block rv rv-d1" data-idx="06">
+        <h3>ANALYSIS</h3>
+        <p class="desc">Turning raw telemetry and malware into actionable intel.</p>
+        <div class="chip-cloud">
+          <span class="chip">Static & Dynamic Analysis</span><span class="chip">Packet Inspection</span><span class="chip">OSINT</span><span class="chip">Threat Modeling</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<section id="experience">
+  <div class="sec-ghost">OPS LOG</div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">03.</span>
+      <h2 class="sec-title">git log --career</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="xp-layout rv">
+      <div class="xp-tabs" role="tablist">
+        <button class="xp-tab active" data-xp="0"><span class="co">Handshake AI</span><span class="yr">Sep 2025 - Present</span></button>
+        <button class="xp-tab" data-xp="1"><span class="co">UArizona Research</span><span class="yr">Jan 2026 - May 2026</span></button>
+        <button class="xp-tab" data-xp="2"><span class="co">CyberEyeAW</span><span class="yr">May 2025 - Aug 2025</span></button>
+        <button class="xp-tab" data-xp="3"><span class="co">CogMac</span><span class="yr">May 2024 - Aug 2024</span></button>
+      </div>
+      <div class="xp-panels">
+        <div class="xp-panel active">
+          <div class="xp-role">Cybersecurity Fellow (Reviewer) <span class="at">@ Handshake AI</span></div>
+          <div class="xp-meta"><span>📍 San Francisco, CA</span><span>🗓 Sep 2025 - Present</span><span>🤖 AI Safety x Security</span></div>
+          <ul>
+            <li>Audit and refine <b>prompt-response pairs</b>, ensuring accuracy, safety, and consistency across cybersecurity-focused LLM projects</li>
+            <li>Evaluate <b>LLM outputs on offensive-security prompts</b> and provide structured feedback to trainers, improving research quality across submissions</li>
+            <li>As Trainer: designed <b>domain-specific prompts</b> to improve correctness and model alignment</li>
+          </ul>
+          <div class="xp-stack"><span class="chip">LLM Evaluation</span><span class="chip">Prompt Engineering</span><span class="chip">AI Alignment</span><span class="chip">Offensive Security</span></div>
+        </div>
+        <div class="xp-panel">
+          <div class="xp-role">UG Cybersecurity Research Assistant <span class="at">@ University of Arizona</span></div>
+          <div class="xp-meta"><span>📍 Tucson, AZ</span><span>🗓 Jan 2026 - May 2026</span><span>🔬 LLM Security Research</span></div>
+          <ul>
+            <li>Designed a <b>critique-based evaluation framework</b> for LLM-generated code against the OWASP Top 10</li>
+            <li>Built a Python pipeline combining <b>static analysis, rule-based scanning (Semgrep / Bandit), and LLM reasoning</b></li>
+            <li>Identified and classified <b>injection, access control, and misconfiguration vulnerabilities</b> across 200+ LLM-generated configurations</li>
+          </ul>
+          <div class="xp-stack"><span class="chip">Python</span><span class="chip">Semgrep</span><span class="chip">Bandit</span><span class="chip">OWASP</span><span class="chip">LLM Security</span></div>
+        </div>
+        <div class="xp-panel">
+          <div class="xp-role">Jr. Security Operations Analyst <span class="at">@ CyberEyeAW</span></div>
+          <div class="xp-meta"><span>📍 Sierra Vista, AZ</span><span>🗓 May 2025 - Aug 2025</span><span>🛡 SOC Operations</span></div>
+          <ul>
+            <li>Triaged <b>100+ weekly security incidents</b> with a <b>99% resolution rate</b>, enabling real-time response</li>
+            <li>Ran vulnerability assessments that reduced <b>system exposure by 70%</b></li>
+            <li>Collaborated with SOC teams on <b>ThreatLocker tuning</b>, cutting response time by <b>30%</b></li>
+          </ul>
+          <div class="xp-stack"><span class="chip">SIEM</span><span class="chip">ThreatLocker</span><span class="chip">Incident Response</span><span class="chip">Vulnerability Mgmt</span></div>
+        </div>
+        <div class="xp-panel">
+          <div class="xp-role">Cyber Intelligence Intern <span class="at">@ CogMac</span></div>
+          <div class="xp-meta"><span>📍 New Delhi, India</span><span>🗓 May 2024 - Aug 2024</span><span>🕵 Threat Intelligence</span></div>
+          <ul>
+            <li>Documented <b>25+ adversary TTPs via OSINT</b> - playbooks adopted by <b>7 teams</b></li>
+            <li>Investigated <b>50+ risks</b> in hardware and financial systems, helping cut response time by <b>30%</b></li>
+            <li>Automated data pipelines that <b>saved ~40 hrs/month</b> and increased efficiency by 25%</li>
+          </ul>
+          <div class="xp-stack"><span class="chip">OSINT</span><span class="chip">MITRE ATT&CK</span><span class="chip">Python</span><span class="chip">Threat Intel</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section id="projects">
+  <div class="sec-ghost">BUILDS</div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">04.</span>
+      <h2 class="sec-title">ls ~/operations</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="proj-grid">
+      <article class="proj rv tilt">
+        <div class="proj-top">
+          <span class="proj-id">OP-01</span>
+          <span class="proj-status"><span class="led"></span> DEPLOYED · 2025</span>
+          <div class="proj-links">
+            <a href="https://github.com/Ashishdev13/web-vulnerability-scanner" target="_blank" rel="noopener" aria-label="GitHub repo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.4.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+          </div>
+        </div>
+        <h3>Web Vulnerability Scanner</h3>
+        <p>Automated scanner for SQLi, XSS, and SSL/TLS misconfigurations across web targets - a mini Burp Suite with directory enumeration, cookie security, and missing-header checks.</p>
+        <div class="proj-foot">
+          <span>python</span><span>sqli</span><span>xss</span><span>ssl-tls</span>
+        </div>
+      </article>
+      <article class="proj rv rv-d1 tilt">
+        <div class="proj-top">
+          <span class="proj-id">OP-02</span>
+          <span class="proj-status"><span class="led"></span> DEPLOYED · 2025</span>
+          <div class="proj-links">
+            <a href="https://github.com/Ashishdev13/OSINT-Reconnaissance-Automation-Tool" target="_blank" rel="noopener" aria-label="GitHub repo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.4.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+          </div>
+        </div>
+        <h3>OSINT Reconnaissance Automation</h3>
+        <p>Recon pipeline chaining WHOIS, DNS, Shodan CVE lookup, and subdomain discovery into one automated HTML intel report for authorized domain reconnaissance.</p>
+        <div class="proj-foot">
+          <span>python</span><span>dns</span><span>shodan</span><span>recon</span>
+        </div>
+      </article>
+      <article class="proj rv tilt">
+        <div class="proj-top">
+          <span class="proj-id">OP-03</span>
+          <span class="proj-status run"><span class="led"></span> ACTIVE · 2026</span>
+          <div class="proj-links">
+            <a href="https://github.com/Ashishdev13" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.4.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+          </div>
+        </div>
+        <h3>LLM-Driven OSINT Framework</h3>
+        <p>Agentic recon framework using ReAct and MRKL reasoning to drive OSINT tooling - an LLM agent that plans, executes, and refines reconnaissance autonomously.</p>
+        <div class="proj-foot">
+          <span>python</span><span>llm</span><span>react</span><span>mrkl</span>
+        </div>
+      </article>
+      <article class="proj rv rv-d1 tilt">
+        <div class="proj-top">
+          <span class="proj-id">OP-04</span>
+          <span class="proj-status"><span class="led"></span> DEPLOYED · 2024</span>
+          <div class="proj-links">
+            <a href="https://badusb.io" target="_blank" rel="noopener" aria-label="Live site">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+        </div>
+        <h3>AI BadUSB Script Generator</h3>
+        <p>LLM tool that generates DuckyScript payloads for Flipper Zero red-team drops - 30+ unique payloads, 150+ validated script variants across Windows, macOS, and Linux.</p>
+        <div class="proj-foot">
+          <span>llm</span><span>duckyscript</span><span>red-team</span><span>flipper</span>
+        </div>
+      </article>
+      <article class="proj rv tilt">
+        <div class="proj-top">
+          <span class="proj-id">OP-05</span>
+          <span class="proj-status"><span class="led"></span> DEPLOYED · 2024</span>
+          <div class="proj-links">
+            <a href="https://github.com/Ashishdev13/Decoy-Honeypot-Deployment-Assistant" target="_blank" rel="noopener" aria-label="GitHub repo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.4.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+          </div>
+        </div>
+        <h3>Honeypot Deployment Assistant</h3>
+        <p>Automates decoy deployment and maps captured attacker TTPs to MITRE ATT&CK - cut setup time by 70% and logged 500+ unauthorized access attempts in controlled environments.</p>
+        <div class="proj-foot">
+          <span>python</span><span>honeypot</span><span>ttp</span><span>automation</span>
+        </div>
+      </article>
+      <article class="proj rv rv-d1 tilt">
+        <div class="proj-top">
+          <span class="proj-id">OP-06</span>
+          <span class="proj-status"><span class="led"></span> DEPLOYED · 2024</span>
+          <div class="proj-links">
+            <a href="https://github.com/Ashishdev13/Password-Strength-Analyzer" target="_blank" rel="noopener" aria-label="GitHub repo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.4.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+          </div>
+        </div>
+        <h3>Password Strength Analyzer</h3>
+        <p>Entropy-based password scorer cross-checked against known breach datasets, with actionable security recommendations for weak and compromised credentials.</p>
+        <div class="proj-foot">
+          <span>python</span><span>entropy</span><span>breach-db</span>
+        </div>
+      </article>
+    </div>
+    <div class="proj-cta rv">
+      <a href="https://github.com/Ashishdev13" target="_blank" rel="noopener">view full archive on github →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EDUCATION ============ -->
+<section id="education">
+  <div class="sec-ghost">ACADEMY</div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">05.</span>
+      <h2 class="sec-title">sudo apt install degrees</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="edu-grid" style="grid-template-columns: 1fr;">
+      <div class="edu-col">
+        <div class="edu-main rv">
+          <span class="edu-flag next">▲ INCOMING · SEP 2026</span>
+          <div class="edu-school">OST - Ostschweizer Fachhochschule</div>
+          <div class="edu-deg">MSE in Information and Cyber Security</div>
+          <div class="edu-dates">SEP 2026 - 2028 · RAPPERSWIL, SWITZERLAND</div>
+          <p>An 18-month, 3-semester master's focused on information and cyber security.</p>
+        </div>
+        <div class="edu-main rv rv-d1">
+          <span class="edu-flag done">✓ COMPLETED · MAY 2026</span>
+          <div class="edu-school">University of Arizona</div>
+          <div class="edu-deg">BAS in Cyber Operations · Minor in Computer Science</div>
+          <div class="edu-dates">AUG 2022 - MAY 2026 · TUCSON, AZ</div>
+          <div class="edu-honors">
+            <span class="honor">★ Dean's List</span>
+            <span class="honor">★ GPA 3.5/4.0</span>
+          </div>
+          <div class="edu-course-label">// RELEVANT COURSEWORK</div>
+          <div class="chip-cloud">
+            <span class="chip">Active Cyber Defense</span><span class="chip">Cyber Threat Intelligence</span><span class="chip">Forensics</span><span class="chip">Cyber Warfare</span><span class="chip">Violent Python</span><span class="chip">Operating Systems</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CERTIFICATIONS ============ -->
+<section id="certifications">
+  <div class="sec-ghost">CREDS</div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">06.</span>
+      <h2 class="sec-title">openssl verify certs/</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="cert-grid">
+      <article class="cert-card rv">
+        <span class="cert-badge">COMPTIA</span>
+        <h3>CompTIA Security+</h3>
+        <p>Industry-standard certification covering threat analysis, risk management, cryptography, identity management, and security operations fundamentals.</p>
+        <span class="cert-verify nolink">[✓] verified credential</span>
+      </article>
+      <article class="cert-card rv rv-d1">
+        <span class="cert-badge">INE SECURITY</span>
+        <h3>eJPT - Junior Penetration Tester</h3>
+        <p>Demonstrates hands-on penetration testing skills including network scanning, enumeration, exploitation, and web application security assessment.</p>
+        <a class="cert-verify" href="https://certs.ine.com/dae50df8-fbd6-4ca1-afb9-34f53aa90ce8#acc.4oIEPz9q" target="_blank" rel="noopener">verify credential →</a>
+      </article>
+      <article class="cert-card rv rv-d2">
+        <span class="cert-badge">INE</span>
+        <h3>ICCA - INE Certified Cloud Associate</h3>
+        <p>Validates foundational cloud security knowledge including cloud architecture, deployment models, and security best practices across major cloud platforms.</p>
+        <a class="cert-verify" href="https://certs.ine.com/aa54a256-d9e7-4a89-9369-428a2f9fa415#acc.QGZNWBdv" target="_blank" rel="noopener">verify credential →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="wrap rv">
+    <div class="contact-pre">07. ./establish_connection --secure</div>
+    <h2 class="contact-big">Let's build something<br><span class="alt">worth breaking.</span></h2>
+    <p>Open to SOC, penetration testing, and security engineering roles. If you need someone who can attack, defend, and automate, my inbox is open.</p>
+    <div class="contact-row">
+      <a class="btn btn-solid" href="mailto:ashishdevchoudhary@gmail.com">send_message()</a>
+      <a class="btn btn-line" href="https://linkedin.com/in/ashishdev13" target="_blank" rel="noopener">linkedin</a>
+      <a class="btn btn-line" href="https://github.com/Ashishdev13" target="_blank" rel="noopener">github</a>
+    </div>
+    <div class="contact-mail">
+      <a href="mailto:ashishdevchoudhary@gmail.com">ashishdevchoudhary@gmail.com</a>
+      · <a href="tel:[phone removed]">[phone removed]</a>
+      · Tucson, AZ -> Switzerland 2026
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <span>© 2026 ashish_dev_choudhary <span class="g">::</span> built in tucson, az</span>
+    <span class="uptime"><span class="live-dot"></span> uptime: <span id="uptime">0s</span> <span class="g">::</span> threats blocked: you, probably</span>
+  </div>
+</footer>
+
+<script>
+/* ============ BOOT SEQUENCE ============ */
+const bootLines = [
+  { t: '[<span class="ok"> OK </span>] Initializing secure session...', d: 90 },
+  { t: '[<span class="ok"> OK </span>] Loading kernel modules: siem.ko threat_intel.ko', d: 160 },
+  { t: '[<span class="ok"> OK </span>] Mounting /dev/cyberops', d: 120 },
+  { t: '[<span class="warn">WARN</span>] Caffeine levels critical. Proceeding anyway.', d: 200 },
+  { t: '[<span class="ok"> OK </span>] Importing MITRE ATT&CK matrix', d: 150 },
+  { t: '[<span class="ok"> OK </span>] Honeypots armed. Decoys deployed.', d: 140 },
+  { t: '[<span class="ok"> OK </span>] Starting portfolio.service', d: 110 },
+  { t: '<span class="ok">ACCESS GRANTED :: welcome, visitor</span>', d: 260 },
+];
+const bootLog = document.getElementById('bootLog');
+const bootBar = document.getElementById('bootBar');
+const bootPct = document.getElementById('bootPct');
+const boot = document.getElementById('boot');
+let bi = 0;
+function bootStep() {
+  if (bi >= bootLines.length) {
+    setTimeout(() => { boot.classList.add('done'); startHero(); }, 350);
+    return;
+  }
+  const div = document.createElement('div');
+  div.innerHTML = bootLines[bi].t;
+  bootLog.appendChild(div);
+  const pct = Math.round(((bi + 1) / bootLines.length) * 100);
+  bootBar.style.width = pct + '%';
+  bootPct.textContent = pct + '%';
+  setTimeout(bootStep, bootLines[bi].d);
+  bi++;
+}
+if (sessionStorage.getItem('booted')) {
+  boot.classList.add('done');
+  setTimeout(startHero, 200);
+} else {
+  sessionStorage.setItem('booted', '1');
+  setTimeout(bootStep, 400);
+}
+
+/* ============ CUSTOM CURSOR ============ */
+const cDot = document.getElementById('cDot');
+const cRing = document.getElementById('cRing');
+let mx = -100, my = -100, rx = -100, ry = -100;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function loop() {
+  rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+  cDot.style.transform = `translate(${mx}px, ${my}px) translate(-50%,-50%)`;
+  cRing.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a, button, input, .chip, .stat, .proj, .cert-card').forEach(el => {
+  el.addEventListener('mouseenter', () => cRing.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => cRing.classList.remove('hovering'));
+});
+
+/* ============ MATRIX RAIN ============ */
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+let cols, drops;
+const glyphs = 'アイウエオ01カキクケコ10サシスセソ01<>/{}$#@&';
+function sizeMatrix() {
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  cols = Math.floor(canvas.width / 16);
+  drops = Array(cols).fill(1).map(() => Math.floor(Math.random() * canvas.height / 16));
+}
+sizeMatrix();
+window.addEventListener('resize', sizeMatrix);
+setInterval(() => {
+  ctx.fillStyle = 'rgba(5, 7, 9, 0.08)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.font = '13px JetBrains Mono';
+  for (let i = 0; i < cols; i++) {
+    const char = glyphs[Math.floor(Math.random() * glyphs.length)];
+    ctx.fillStyle = Math.random() > 0.975 ? '#21d4fd' : '#00ff9c';
+    ctx.fillText(char, i * 16, drops[i] * 16);
+    if (drops[i] * 16 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}, 55);
+
+/* ============ ROLE TYPEWRITER ============ */
+const roles = ['Cybersecurity Engineer', 'Penetration Tester', 'Threat Intelligence Analyst', 'SOC Analyst', 'OSINT Investigator', 'Security Researcher'];
+const roleText = document.getElementById('roleText');
+let ri = 0, ci = 0, deleting = false;
+function typeRole() {
+  const word = roles[ri];
+  roleText.textContent = word.slice(0, ci);
+  if (!deleting && ci < word.length) { ci++; setTimeout(typeRole, 65); }
+  else if (!deleting) { deleting = true; setTimeout(typeRole, 1700); }
+  else if (ci > 0) { ci--; setTimeout(typeRole, 32); }
+  else { deleting = false; ri = (ri + 1) % roles.length; setTimeout(typeRole, 350); }
+}
+
+/* ============ INTERACTIVE TERMINAL ============ */
+const screen = document.getElementById('termScreen');
+const input = document.getElementById('termInput');
+const P = '<span class="p">ashish@sec:~$</span> ';
+function tprint(html, cls) {
+  const d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.innerHTML = html;
+  screen.appendChild(d);
+  screen.scrollTop = screen.scrollHeight;
+}
+const commands = {
+  help: () => tprint(
+`<span class="o">available commands:
+  <span class="k">whoami</span>      operator identity
+  <span class="k">skills</span>      list technical arsenal
+  <span class="k">experience</span>  career history
+  <span class="k">projects</span>    things I've built
+  <span class="k">education</span>   degrees & what's next
+  <span class="k">certs</span>       certifications
+  <span class="k">resume</span>      open resume.pdf
+  <span class="k">contact</span>     reach me
+  <span class="k">scan</span>        run threat scan
+  <span class="k">clear</span>       wipe terminal
+  <span class="k">sudo</span>        try it ;)</span>`),
+  whoami: () => tprint('<span class="o"><span class="g">ashishdev13</span> :: Cybersecurity Engineer\nBAS Cyber Operations, UArizona \'26 · threat intel · vuln research · red team automation\nnext stop: <span class="k">MSE Info & Cyber Security @ OST, Switzerland</span></span>'),
+  skills: () => tprint('<span class="o"><span class="k">[offense]</span> Burp · Metasploit · Nmap · Nessus · Ghidra · John · Hashcat\n<span class="k">[defense]</span> Splunk · Wireshark · Snort · ThreatLocker · YARA · Volatility\n<span class="k">[code]</span> Python · Java · C · JavaScript · Bash · PowerShell · SQL\n<span class="k">[frameworks]</span> MITRE ATT&CK · NIST CSF · OWASP · ISO 27001 · CIS</span>'),
+  experience: () => tprint('<span class="o"><span class="g">2025-now </span> Cybersecurity Fellow @ Handshake AI\n<span class="g">2026     </span> UG Security Researcher @ UArizona (Jan - May, LLM security)\n<span class="g">2025     </span> Jr SOC Analyst @ CyberEyeAW (100+ incidents/wk)\n<span class="g">2024     </span> Cyber Intel Intern @ CogMac (25+ TTPs mapped)</span>'),
+  projects: () => tprint('<span class="o"><span class="k">web-vuln-scanner/</span>      SQLi, XSS, SSL/TLS · 2025\n<span class="k">osint-recon-tool/</span>      DNS, Shodan, subdomains · 2025\n<span class="k">llm-osint-framework/</span>   agentic ReAct/MRKL recon · ACTIVE\n<span class="k">badusb-generator/</span>      AI DuckyScript payloads → badusb.io\n<span class="k">honeypot-assistant/</span>    decoys mapped to ATT&CK · 500+ captures\n<span class="k">password-analyzer/</span>     entropy + breach DB checks\n→ github.com/Ashishdev13</span>'),
+  education: () => tprint('<span class="o"><span class="a">[NEXT]</span> MSE Information & Cyber Security @ OST, Rapperswil CH · Sep 2026\n<span class="g">[DONE]</span> BAS Cyber Operations, minor CS @ UArizona · May 2026 · GPA 3.5</span>'),
+  certs: () => tprint('<span class="o"><span class="g">[✓]</span> CompTIA Security+\n<span class="g">[✓]</span> eJPT (Junior Penetration Tester)\n<span class="g">[✓]</span> ICCA (INE Certified Cloud Associate)</span>'),
+  resume: () => { tprint('<span class="o">opening resume.pdf...</span>'); window.open('Ashish_Dev_Choudhary_Resume.pdf', '_blank'); },
+  contact: () => tprint('<span class="o">email: <span class="k">ashishdevchoudhary@gmail.com</span>\nphone: <span class="k">[phone removed]</span>\nlinkedin: <span class="k">/in/ashishdev13</span>\ngithub: <span class="k">@Ashishdev13</span></span>'),
+  scan: () => {
+    tprint('<span class="o">running threat scan on visitor...</span>');
+    setTimeout(() => tprint('<span class="o"><span class="g">[OK]</span> no threats detected. you seem cool.\n<span class="g">[OK]</span> recommendation: hire this engineer.</span>'), 700);
+  },
+  sudo: () => tprint('<span class="r">[DENIED]</span> <span class="o">nice try. this incident has been logged and mapped to MITRE T1078.</span>'),
+  clear: () => { screen.innerHTML = ''; },
+  ls: () => tprint('<span class="o"><span class="k">about.md</span>  <span class="k">skills/</span>  <span class="k">experience.log</span>  <span class="k">operations/</span>  <span class="k">certs/</span>  <span class="k">resume.pdf</span></span>'),
+  pwd: () => tprint('<span class="o">/home/ashish/portfolio</span>'),
+  date: () => tprint(`<span class="o">${new Date().toString()}</span>`),
+  exit: () => tprint('<span class="o">there is no escape. scroll down instead.</span>'),
+};
+function runCmd(raw) {
+  const cmd = raw.trim().toLowerCase();
+  tprint(P + '<span class="c">' + raw.replace(/</g, '&lt;') + '</span>');
+  if (!cmd) return;
+  const base = cmd.split(' ')[0];
+  if (commands[base]) commands[base]();
+  else tprint(`<span class="o">zsh: command not found: ${base}. try <span class="k">help</span></span>`);
+}
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { runCmd(input.value); input.value = ''; }
+});
+document.querySelector('.term').addEventListener('click', () => input.focus());
+
+function startHero() {
+  typeRole();
+  const intro = [
+    () => tprint(P + '<span class="c">./init_profile.sh</span>'),
+    () => tprint('<span class="o"><span class="g">[OK]</span> profile loaded :: Cybersecurity Engineer, Tucson AZ</span>'),
+    () => tprint('<span class="o"><span class="g">[OK]</span> certs verified :: Security+ | eJPT | ICCA</span>'),
+    () => tprint('<span class="o"><span class="g">[OK]</span> next mission :: MSE @ OST Switzerland, Sep 2026</span>'),
+    () => tprint('<span class="o"><span class="a">[*]</span> terminal is live. type <span class="k">help</span> to explore.</span>'),
+  ];
+  intro.forEach((fn, i) => setTimeout(fn, 420 * (i + 1)));
+}
+
+/* ============ TICKER ============ */
+const feed = [
+  '<span class="sev-h">[HIGH]</span> T1566 phishing attempt → quarantined',
+  '<span class="ok">[OK]</span> 99% incident resolution rate maintained',
+  '<span class="sev-m">[MED]</span> T1110 brute force on honeypot:22 → logged & profiled',
+  '<span class="sev-l">[INFO]</span> OSINT sweep complete :: WHOIS, DNS, Shodan, 0 errors',
+  '<span class="sev-h">[HIGH]</span> T1078 valid account abuse → access revoked',
+  '<span class="ok">[OK]</span> ThreatLocker policy updated :: response time -30%',
+  '<span class="sev-m">[MED]</span> T1190 exploit attempt vs public app → WAF block',
+  '<span class="sev-l">[INFO]</span> LLM-generated code scanned vs OWASP Top 10',
+  '<span class="ok">[OK]</span> honeypot uptime 100% :: 500+ attacks captured',
+  '<span class="sev-m">[MED]</span> T1059 DuckyScript payload validated in sandbox',
+  '<span class="sev-l">[INFO]</span> relocation queued :: Tucson, AZ → Rapperswil, CH',
+];
+const ticker = document.getElementById('ticker');
+ticker.innerHTML = [...feed, ...feed].map(f => `<span>${f}</span>`).join('');
+
+/* ============ SCROLL PROGRESS + UPTIME ============ */
+const sb = document.getElementById('scrollbar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  sb.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%';
+}, { passive: true });
+const t0 = Date.now();
+setInterval(() => {
+  const s = Math.floor((Date.now() - t0) / 1000);
+  document.getElementById('uptime').textContent = s >= 60 ? `${Math.floor(s/60)}m ${s%60}s` : `${s}s`;
+}, 1000);
+
+/* ============ REVEAL + COUNTERS ============ */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(el => {
+      const target = +el.dataset.count, ts = performance.now();
+      (function tick(now) {
+        const p = Math.min((now - ts) / 1500, 1);
+        el.textContent = Math.floor(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
+      })(ts);
+    });
+    obs.unobserve(e.target);
+  });
+}, { threshold: 0.18 });
+document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+
+/* ============ XP TABS ============ */
+const tabs = document.querySelectorAll('.xp-tab');
+const panels = document.querySelectorAll('.xp-panel');
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => x.classList.remove('active'));
+  panels.forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  panels[+t.dataset.xp].classList.add('active');
+}));
+
+/* ============ 3D TILT ============ */
+document.querySelectorAll('.tilt').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-4px)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+
+/* ============ MOBILE NAV ============ */
+const hb = document.getElementById('hamburger');
+const nl = document.getElementById('navLinks');
+hb.addEventListener('click', () => { hb.classList.toggle('open'); nl.classList.toggle('open'); });
+nl.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { hb.classList.remove('open'); nl.classList.remove('open'); }));
+</script>
 </body>
 </html>
